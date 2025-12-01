@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angel's Website</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+        /* Custom style for the movable button container - Now primarily used for initial positioning */
+        .movable-container {
+            position: relative;
+            width: 100%; 
+            height: 100px; /* Give it space for the button's initial render */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Login Card -->
+    <div id="login-card" class="bg-white shadow-2xl rounded-xl p-8 w-full max-w-md border-t-4 border-indigo-600 transition duration-300 hover:shadow-3xl">
+        <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-2">Welcome Back</h1>
+        <p class="text-gray-500 text-center mb-8">Sign in to continue to your dashboard</p>
+
+        <!-- Mock Form -->
+        <form onsubmit="event.preventDefault(); showMessage('Prank Interface', 'This is just a fun interface and does not process real login data.');">
+            <div class="mb-4">
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                       value="user@example.com"
+                       required>
+            </div>
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                       value="password123"
+                       required>
+            </div>
+            
+            <!-- Movable Button Area -->
+            <div id="button-area" class="movable-container flex items-center justify-center">
+                <button id="login-button" type="button" 
+                        class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50 transition duration-150 ease-in-out cursor-pointer transform hover:scale-105"
+                        style="position: relative;">
+                    Login
+                </button>
+            </div>
+            
+            <div class="text-center mt-6">
+                <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800 transition duration-150">Forgot Password?</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Custom Message Box (Instead of alert) -->
+    <div id="message-box" class="fixed inset-0 bg-gray-900 bg-opacity-70 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-center transform scale-95 transition-transform duration-300 ease-out">
+            <svg class="w-12 h-12 text-indigo-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Trolled!</h3>
+            <p id="message-content" class="text-gray-600 mb-4 text-sm">This is just a harmless prank interface.</p>
+            <button onclick="document.getElementById('message-box').classList.add('hidden')" 
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-150">
+                Close
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        const loginButton = document.getElementById('login-button');
+        const card = document.getElementById('login-card');
+
+        // Function to show the custom message box (used only by the form submit event now)
+        function showMessage(title, content) {
+            document.querySelector('#message-box h3').textContent = title;
+            document.getElementById('message-content').textContent = content;
+            document.getElementById('message-box').classList.remove('hidden');
+            document.getElementById('message-box').classList.add('flex');
+        }
+        
+        // Function to calculate a random position within the card boundaries
+        function moveButtonInCard(event) {
+            // Prevent default action (like submitting a form or completing a tap)
+            if (event) {
+                event.preventDefault(); 
+                event.stopPropagation();
+            }
+
+            // Get the card's actual dimensions and position
+            const cardRect = card.getBoundingClientRect();
+            // Get the button's actual dimensions
+            const buttonRect = loginButton.getBoundingClientRect();
+
+            // Calculate new X position: constrained between card's left edge and (card's right edge - button's width)
+            const minX = cardRect.left + 20; // Card padding offset
+            const maxX = cardRect.right - buttonRect.width - 20; // Card padding offset
+
+            // Calculate new Y position: constrained between below the form fields and above the footer link
+            const minY = cardRect.top + 200; // Start well below the password field
+            const maxY = cardRect.bottom - buttonRect.height - 40; // Stop above the footer link
+            
+            // Calculate random coordinates
+            const newX = Math.random() * (maxX - minX) + minX;
+            const newY = Math.random() * (maxY - minY) + minY;
+
+            // Set the position to fixed relative to the viewport (crucial for movement logic)
+            loginButton.style.position = 'fixed';
+            loginButton.style.left = `${newX}px`;
+            loginButton.style.top = `${newY}px`;
+            loginButton.style.zIndex = '100'; 
+            loginButton.style.transition = 'all 0.15s ease-out'; // Quick jump
+            
+            // Reset button text to standard "Login"
+            loginButton.textContent = 'Login';
+        }
+
+        function resetButtonPosition() {
+            // Reset to the initial relative position inside the 'button-area' container
+            loginButton.style.position = 'relative';
+            loginButton.style.left = 'auto';
+            loginButton.style.top = 'auto';
+            loginButton.style.zIndex = 'auto';
+            loginButton.style.transition = 'none'; // Instant reset
+            loginButton.textContent = 'Login';
+        }
+
+        // --- Event Listeners ---
+
+        // 1. Mouse down (Desktop) and Touch start (Mobile) trigger the jump immediately on press.
+        loginButton.addEventListener('mousedown', moveButtonInCard);
+        loginButton.addEventListener('touchstart', moveButtonInCard);
+
+        // 2. The Click event runs if the user somehow manages to finish the click/tap gesture.
+        // It triggers the jump again without showing a message.
+        loginButton.addEventListener('click', (e) => {
+             moveButtonInCard(e); 
+             // Message box removed as requested.
+        });
+
+        // 3. Reset the button position when the mouse leaves the entire card area
+        card.addEventListener('mouseleave', resetButtonPosition);
+
+        // 4. Reset on load and resize
+        window.addEventListener('load', resetButtonPosition);
+        window.addEventListener('resize', resetButtonPosition);
+    </script>
+</body>
+</html>
